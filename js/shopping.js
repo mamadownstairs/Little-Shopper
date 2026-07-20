@@ -44,6 +44,7 @@ const Shopping = {
         <div class="khead-top">
           <button class="klock-btn" onclick="Shopping.requestExit()">🔒</button>
           <span class="ktitle">${esc(list.name)}</span>
+          <button class="ksound-btn" onclick="Shopping.toggleSound()">${Store.data.settings.tts ? '🔊' : '🔇'}</button>
           <span class="kcount" id="kcount"></span>
         </div>
         <div class="ktrack">
@@ -55,6 +56,13 @@ const Shopping = {
       </div>
       <div class="kgrid">${cards}</div>`;
     this.updateProgress(false);
+  },
+
+  toggleSound() {
+    Store.data.settings.tts = !Store.data.settings.tts;
+    Store.save();
+    const btn = document.querySelector('.ksound-btn');
+    if (btn) btn.textContent = Store.data.settings.tts ? '🔊' : '🔇';
   },
 
   tap(itemId) {

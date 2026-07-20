@@ -8,7 +8,7 @@ const Store = {
     if (!this.data || typeof this.data !== 'object') this.data = {};
     if (!Array.isArray(this.data.lists)) this.data.lists = [];
     this.data.settings = Object.assign(
-      { lang: 'zh', tts: true, sfx: true },
+      { lang: 'zh', tts: true, sfx: true, voiceZh: '', voiceEn: '' },
       this.data.settings || {}
     );
     if (typeof this.data.trips !== 'number') this.data.trips = 0; // 完成採買次數

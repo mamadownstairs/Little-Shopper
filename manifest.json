@@ -1,6 +1,6 @@
 {
-  "name": "小小採買員 Little Shopper",
-  "short_name": "小採買",
+  "name": "Carty",
+  "short_name": "Carty",
   "description": "讓小孩幫忙買菜的親子購物清單",
   "start_url": "./",
   "scope": "./",

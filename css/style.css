@@ -103,6 +103,33 @@ input, textarea { font-family: inherit; font-size: 16px; }
 }
 .stepper .qty { min-width: 28px; text-align: center; font-weight: 700; font-size: 16px; }
 .item-row .more-btn { font-size: 18px; color: #B8A898; padding: 6px 4px; flex: none; }
+.item-row.selectable { cursor: pointer; }
+.item-row.selectable.selected { background: #FFF3E6; box-shadow: 0 0 0 2px #FF8A3D inset; }
+.select-check { font-size: 20px; flex: none; }
+
+/* 多選操作列 */
+.bulk-bar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 560px; z-index: 41;
+  display: flex; align-items: center; gap: 8px;
+  background: #fff; border-top: 1px solid #F0E4D6;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+}
+.bulk-bar .bulk-count { flex: 1; font-size: 14px; color: #8A7563; font-weight: 600; }
+.bulk-btn {
+  background: #FFF3E6; color: #FF8A3D; font-weight: 700; font-size: 14px;
+  border-radius: 12px; padding: 10px 14px; flex: none;
+}
+.bulk-btn.danger { background: #FDE7E7; color: #E5484D; }
+.bulk-btn:disabled { opacity: .4; }
+
+.field-label { display: block; font-size: 13px; color: #9A8A7A; margin: 10px 0 4px; }
+.field-label:first-of-type { margin-top: 0; }
+
+.voice-select {
+  max-width: 160px; padding: 8px 10px; border: 2px solid #F0E4D6; border-radius: 10px;
+  background: #fff; font-size: 13px; color: #3A2E26;
+}
 
 /* ── 底部頁籤 ── */
 #tabbar {
@@ -180,6 +207,10 @@ input, textarea { font-family: inherit; font-size: 16px; }
   font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none;
 }
 .ktitle { flex: 1; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ksound-btn {
+  width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.22);
+  font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none;
+}
 .kcount { font-size: 17px; font-weight: 800; background: rgba(255,255,255,.22); border-radius: 12px; padding: 6px 12px; flex: none; }
 .ktrack { position: relative; height: 34px; margin-top: 12px; }
 .ktrack .rail {

@@ -7,7 +7,7 @@ function esc(s) {
 
 // ── 介面文字（中/英；雙語模式介面用中文） ──
 const STR = {
-  appTitle:    ['小小採買員', 'Little Shopper'],
+  appTitle:    ['Carty', 'Carty'],
   tabLists:    ['清單', 'Lists'],
   tabGo:       ['去買菜', 'Shop!'],
   tabSettings: ['設定', 'Settings'],
@@ -34,6 +34,16 @@ const STR = {
   moveCat:     ['📂 移動分類', '📂 Change category'],
   moveCatTitle: ['移到哪個分類？', 'Move to which category?'],
   deleteItem:  ['🗑️ 刪除品項', '🗑️ Delete item'],
+  renameItem:  ['✏️ 改名稱', '✏️ Edit name'],
+  renameItemTitle: ['修改品項名稱', 'Edit item name'],
+  nameZh:      ['中文名稱', 'Chinese name'],
+  nameEn:      ['英文名稱', 'English name'],
+  selectBtn:   ['選取', 'Select'],
+  cancelSelect: ['取消選取', 'Cancel select'],
+  selectedCount: ['已選 %n 項', '%n selected'],
+  bulkDelete:  ['🗑️ 刪除', '🗑️ Delete'],
+  bulkMove:    ['📂 移動分類', '📂 Move'],
+  confirmBulkDel: ['確定要刪除選取的品項嗎？', 'Delete selected items?'],
   goTitle:     ['選一份清單，出發買菜！', 'Pick a list & go!'],
   goStart:     ['出發 ▶', 'Go ▶'],
   noLists:     ['還沒有清單，先到「清單」頁建立一份吧！', 'No lists yet — create one in the Lists tab!'],
@@ -47,6 +57,9 @@ const STR = {
   langBoth:    ['中英雙語', 'Bilingual'],
   settTts:     ['點選時發音', 'Speak on tap'],
   settSfx:     ['音效', 'Sound effects'],
+  settVoiceZh: ['中文發音語音', 'Chinese voice'],
+  settVoiceEn: ['英文發音語音', 'English voice'],
+  voiceDefault: ['自動選擇', 'Auto'],
   testVoice:   ['🔊 測試發音', '🔊 Test voice'],
   settTrips:   ['完成採買次數', 'Trips completed'],
   dataNote:    ['資料只儲存在這支裝置的瀏覽器裡。', 'Data is stored only on this device.'],
@@ -97,12 +110,21 @@ const App = {
   tab: 'lists',
   openListId: null, // 非 null 時清單頁顯示清單內容
   query: '',
+  selectMode: false,
+  selected: new Set(),
 
   init() {
     Store.load();
     this.renderTabbar();
     this.render();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('speechSynthesis' in window) {
+      Speech.loadVoices();
+      speechSynthesis.onvoiceschanged = () => {
+        Speech.loadVoices();
+        if (this.tab === 'settings') this.render();
+      };
+    }
   },
 
   renderTabbar() {
@@ -205,8 +227,44 @@ const App = {
   },
 
   // ── 清單內容 ──
-  openList(id) { this.openListId = id; this.query = ''; this.tab = 'lists'; this.render(); },
-  closeList() { this.openListId = null; this.render(); },
+  openList(id) { this.openListId = id; this.query = ''; this.selectMode = false; this.selected = new Set(); this.tab = 'lists'; this.render(); },
+  closeList() { this.openListId = null; this.selectMode = false; this.selected = new Set(); this.render(); },
+
+  toggleSelectMode() {
+    this.selectMode = !this.selectMode;
+    this.selected = new Set();
+    this.render();
+  },
+
+  toggleSelectItem(itemId) {
+    if (this.selected.has(itemId)) this.selected.delete(itemId); else this.selected.add(itemId);
+    this.render();
+  },
+
+  bulkDelete() {
+    openSheet(T('confirmBulkDel'), [
+      { label: T('confirmDelBtn'), danger: true, run: () => {
+        const list = Store.getList(this.openListId);
+        list.items = list.items.filter(i => !this.selected.has(i.id));
+        this.selected = new Set();
+        this.selectMode = false;
+        Store.save(); this.render();
+      } },
+    ]);
+  },
+
+  bulkMoveModal() {
+    openSheet(T('moveCatTitle'), CATEGORIES.map(c => ({
+      label: `${c.emoji} ${catName(c)}`,
+      run: () => {
+        const list = Store.getList(this.openListId);
+        list.items.forEach(i => { if (this.selected.has(i.id)) i.cat = c.id; });
+        this.selected = new Set();
+        this.selectMode = false;
+        Store.save(); this.render();
+      },
+    })));
+  },
 
   renderDetail() {
     const list = Store.getList(this.openListId);
@@ -215,18 +273,22 @@ const App = {
     // 依固定分類順序分組
     const groups = CATEGORIES.map(c => ({ cat: c, items: list.items.filter(i => i.cat === c.id) }))
       .filter(g => g.items.length);
+    const sel = this.selectMode;
     const rows = groups.map(g => `
       <div class="cat-header">${g.cat.emoji} ${catName(g.cat)} <span class="count">${g.items.length}</span></div>
       ${g.items.map(i => `
-        <div class="item-row${i.checked ? ' checked' : ''}">
+        <div class="item-row${i.checked ? ' checked' : ''}${sel ? ' selectable' : ''}${sel && this.selected.has(i.id) ? ' selected' : ''}"
+          ${sel ? `onclick="App.toggleSelectItem('${i.id}')"` : ''}>
+          ${sel ? `<span class="select-check">${this.selected.has(i.id) ? '✅' : '⬜️'}</span>` : ''}
           ${thumbHTML(i, 'thumb')}
           <div class="iname">${esc(itemName(i))}${itemSubName(i) ? `<span class="en">${esc(itemSubName(i))}</span>` : ''}</div>
+          ${sel ? '' : `
           <div class="stepper">
             <button onclick="App.changeQty('${i.id}',-1)">−</button>
             <span class="qty">${i.qty}</span>
             <button onclick="App.changeQty('${i.id}',1)">＋</button>
           </div>
-          <button class="more-btn" onclick="App.itemMenu('${i.id}')">⋯</button>
+          <button class="more-btn" onclick="App.itemMenu('${i.id}')">⋯</button>`}
         </div>`).join('')}
     `).join('');
 
@@ -234,15 +296,23 @@ const App = {
       <div class="appbar">
         <button class="icon-btn" onclick="App.closeList()">←</button>
         <h1 onclick="App.renameModal('${list.id}')">${esc(list.name)}</h1>
-        <button class="icon-btn" title="${T('importBtn')}" onclick="App.importModal()">📄</button>
+        ${sel
+          ? `<button class="icon-btn" title="${T('cancelSelect')}" onclick="App.toggleSelectMode()">✕</button>`
+          : `<button class="icon-btn" title="${T('selectBtn')}" onclick="App.toggleSelectMode()">☑️</button>
+             <button class="icon-btn" title="${T('importBtn')}" onclick="App.importModal()">📄</button>`}
       </div>
-      <div class="add-box">
+      ${sel ? '' : `<div class="add-box">
         <input type="text" id="add-input" placeholder="${T('addItemPH')}" autocomplete="off"
           value="${esc(this.query)}" oninput="App.onSearch(this.value)">
         <div class="suggestions hidden" id="suggestions"></div>
-      </div>
-      ${rows || `<div class="empty-hint"><span class="big">🍎</span>${T('emptyList')}</div>`}`;
-    if (this.query) this.renderSuggestions();
+      </div>`}
+      ${rows || `<div class="empty-hint"><span class="big">🍎</span>${T('emptyList')}</div>`}
+      ${sel ? `<div class="bulk-bar">
+        <span class="bulk-count">${T('selectedCount').replace('%n', this.selected.size)}</span>
+        <button class="bulk-btn" ${this.selected.size ? '' : 'disabled'} onclick="App.bulkMoveModal()">${T('bulkMove')}</button>
+        <button class="bulk-btn danger" ${this.selected.size ? '' : 'disabled'} onclick="App.bulkDelete()">${T('bulkDelete')}</button>
+      </div>` : ''}`;
+    if (!sel && this.query) this.renderSuggestions();
   },
 
   onSearch(v) {
@@ -323,12 +393,40 @@ const App = {
     const list = Store.getList(this.openListId);
     const item = list.items.find(i => i.id === itemId);
     openSheet(itemName(item), [
+      { label: T('renameItem'), run: () => this.renameItemModal(itemId) },
       { label: T('moveCat'), run: () => this.moveCatModal(itemId) },
       { label: T('deleteItem'), danger: true, run: () => {
         list.items = list.items.filter(i => i.id !== itemId);
         Store.save(); this.render();
       } },
     ]);
+  },
+
+  renameItemModal(itemId) {
+    const list = Store.getList(this.openListId);
+    const item = list.items.find(i => i.id === itemId);
+    openModal(`<h3>${T('renameItemTitle')}</h3>
+      <label class="field-label">${T('nameZh')}</label>
+      <input type="text" id="rename-item-zh" value="${esc(item.zh)}">
+      <label class="field-label">${T('nameEn')}</label>
+      <input type="text" id="rename-item-en" value="${esc(item.en || '')}">
+      <div class="row-btns">
+        <button class="big-btn secondary" onclick="closeModal()">${T('cancel')}</button>
+        <button class="big-btn" onclick="App.doRenameItem('${itemId}')">${T('save')}</button>
+      </div>`, true);
+    setTimeout(() => $('#rename-item-zh').focus(), 50);
+  },
+
+  doRenameItem(itemId) {
+    const list = Store.getList(this.openListId);
+    const item = list.items.find(i => i.id === itemId);
+    const zh = $('#rename-item-zh').value.trim();
+    const en = $('#rename-item-en').value.trim();
+    if (zh) item.zh = zh;
+    item.en = en || item.zh;
+    Store.save();
+    closeModal();
+    this.render();
   },
 
   moveCatModal(itemId) {
@@ -424,6 +522,22 @@ const App = {
         <div class="setting-row"><span class="label">🔊 ${T('settTts')}</span>${toggle('tts')}</div>
         <div class="setting-row"><span class="label">🎵 ${T('settSfx')}</span>${toggle('sfx')}</div>
       </div>
+      <div class="setting-group">
+        <div class="setting-row">
+          <span class="label">${T('settVoiceZh')}</span>
+          <select class="voice-select" onchange="App.setVoice('voiceZh', this.value)">
+            <option value="">${T('voiceDefault')}</option>
+            ${Speech.voicesFor('zh').map(v => `<option value="${esc(v.name)}"${s.voiceZh === v.name ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="setting-row">
+          <span class="label">${T('settVoiceEn')}</span>
+          <select class="voice-select" onchange="App.setVoice('voiceEn', this.value)">
+            <option value="">${T('voiceDefault')}</option>
+            ${Speech.voicesFor('en').map(v => `<option value="${esc(v.name)}"${s.voiceEn === v.name ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
       <button class="big-btn secondary" onclick="App.testVoice()">${T('testVoice')}</button>
       <div class="setting-group" style="margin-top:14px">
         <div class="setting-row"><span class="label">🏆 ${T('settTrips')}</span><b>${Store.data.trips}</b></div>
@@ -433,6 +547,12 @@ const App = {
 
   setLang(v) { Store.data.settings.lang = v; Store.save(); this.render(); },
   toggleSetting(k) { Store.data.settings[k] = !Store.data.settings[k]; Store.save(); this.render(); },
+  setVoice(key, name) {
+    Store.data.settings[key] = name;
+    Store.save();
+    if (key === 'voiceEn') Speech.say('Apple', 'en-US');
+    else Speech.say('蘋果', 'zh-TW');
+  },
   testVoice() {
     const on = Store.data.settings.tts;
     Store.data.settings.tts = true;

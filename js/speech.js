@@ -1,6 +1,35 @@
 // 發音（Web Speech API）與音效（WebAudio 合成，不需音檔）
 const Speech = {
   ctx: null,
+  voices: [],
+
+  loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    this.voices = speechSynthesis.getVoices();
+  },
+
+  voicesFor(prefix) {
+    return this.voices.filter(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
+  },
+
+  pickVoice(lang) {
+    const prefix = lang.split('-')[0].toLowerCase();
+    const key = prefix === 'zh' ? 'voiceZh' : 'voiceEn';
+    const chosen = Store.data.settings[key];
+    if (chosen) {
+      const v = this.voices.find(v => v.name === chosen);
+      if (v) return v;
+    }
+    // 找不到使用者選擇時，優先挑常見音質較自然的語音
+    const preferred = prefix === 'zh'
+      ? ['Google 國語（臺灣）', 'Mei-Jia', 'Tingting']
+      : ['Google US English', 'Samantha', 'Ava', 'Aria'];
+    for (const name of preferred) {
+      const v = this.voices.find(v => v.name.includes(name));
+      if (v) return v;
+    }
+    return this.voices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+  },
 
   ensureCtx() {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -45,6 +74,8 @@ const Speech = {
     if (!text || !('speechSynthesis' in window)) return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
+    const v = this.pickVoice(lang);
+    if (v) u.voice = v;
     u.rate = 0.9;
     speechSynthesis.speak(u);
   },
