@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>小小採買員 Little Shopper</title>
+  <meta name="theme-color" content="#FF8A3D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="小採買">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="img/icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <main id="main">
+      <section id="view-lists" class="view"></section>
+      <section id="view-go" class="view hidden"></section>
+      <section id="view-settings" class="view hidden"></section>
+    </main>
+    <nav id="tabbar"></nav>
+    <div id="shopping" class="hidden"></div>
+    <div id="modal-root"></div>
+  </div>
+  <script src="js/catalog.js"></script>
+  <script src="js/images.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/shopping.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

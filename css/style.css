@@ -1,0 +1,271 @@
+/* ── 基本 ── */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Helvetica Neue", sans-serif;
+  background: #FFF8EF;
+  color: #3A2E26;
+  height: 100%;
+  overscroll-behavior-y: none;
+}
+button { font-family: inherit; border: none; background: none; cursor: pointer; color: inherit; }
+input, textarea { font-family: inherit; font-size: 16px; }
+.hidden { display: none !important; }
+
+#app { max-width: 560px; margin: 0 auto; min-height: 100%; }
+
+/* ── 大人模式視圖 ── */
+.view { padding: 16px 16px 96px; }
+.view h1 { font-size: 24px; margin: 8px 0 16px; }
+
+.appbar { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; }
+.appbar h1 { font-size: 22px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 14px; font-size: 20px;
+  background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.08);
+  display: flex; align-items: center; justify-content: center; flex: none;
+}
+
+/* 清單卡片 */
+.list-card {
+  background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.list-card .info { flex: 1; min-width: 0; }
+.list-card .name { font-size: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-card .meta { font-size: 13px; color: #9A8A7A; margin-top: 2px; }
+.list-card .go-btn {
+  background: #FF8A3D; color: #fff; font-size: 15px; font-weight: 700;
+  border-radius: 12px; padding: 10px 14px; flex: none;
+}
+.list-card .more-btn { font-size: 20px; color: #B8A898; padding: 8px; flex: none; }
+
+.big-btn {
+  display: block; width: 100%; text-align: center;
+  background: #FF8A3D; color: #fff; font-size: 17px; font-weight: 700;
+  border-radius: 16px; padding: 15px; margin-top: 8px;
+  box-shadow: 0 3px 10px rgba(255,138,61,.35);
+}
+.big-btn.secondary { background: #fff; color: #FF8A3D; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+
+.empty-hint { text-align: center; color: #B8A898; padding: 40px 20px; font-size: 15px; line-height: 1.7; }
+.empty-hint .big { font-size: 44px; display: block; margin-bottom: 10px; }
+
+/* 新增品項搜尋 */
+.add-box { position: relative; margin-bottom: 16px; }
+.add-box input {
+  width: 100%; padding: 13px 16px; border: 2px solid #F0E4D6; border-radius: 14px;
+  background: #fff; outline: none;
+}
+.add-box input:focus { border-color: #FF8A3D; }
+.suggestions {
+  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 30;
+  background: #fff; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+  max-height: 320px; overflow-y: auto;
+}
+.suggestion {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 10px 14px; font-size: 16px; text-align: left;
+}
+.suggestion:active { background: #FFF3E6; }
+.suggestion .thumb { width: 38px; height: 38px; }
+.suggestion .en { color: #9A8A7A; font-size: 13px; margin-left: auto; }
+.suggestion.custom { color: #FF8A3D; font-weight: 700; }
+
+/* 品項縮圖 */
+.thumb {
+  width: 48px; height: 48px; border-radius: 10px; background: #FFF3E6; flex: none;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .emoji { font-size: 26px; }
+
+/* 分類區塊與品項列 */
+.cat-header {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 15px; font-weight: 800; color: #8A7563;
+  margin: 18px 0 8px; padding-left: 2px;
+}
+.cat-header .count { font-weight: 400; font-size: 13px; color: #B8A898; }
+.item-row {
+  background: #fff; border-radius: 14px; padding: 8px 10px; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.item-row .iname { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+.item-row .iname .en { display: block; font-size: 12px; color: #9A8A7A; font-weight: 400; }
+.item-row.checked .iname { text-decoration: line-through; color: #B8A898; }
+.stepper { display: flex; align-items: center; gap: 2px; flex: none; }
+.stepper button {
+  width: 34px; height: 34px; border-radius: 10px; background: #FFF3E6;
+  font-size: 18px; font-weight: 700; color: #FF8A3D;
+}
+.stepper .qty { min-width: 28px; text-align: center; font-weight: 700; font-size: 16px; }
+.item-row .more-btn { font-size: 18px; color: #B8A898; padding: 6px 4px; flex: none; }
+
+/* ── 底部頁籤 ── */
+#tabbar {
+  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 560px; z-index: 40;
+  display: flex; background: #fff; border-top: 1px solid #F0E4D6;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+#tabbar button {
+  flex: 1; padding: 10px 0 12px; font-size: 12px; color: #B8A898;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+#tabbar button .ticon { font-size: 24px; }
+#tabbar button.active { color: #FF8A3D; font-weight: 700; }
+
+/* ── 彈窗 ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(40,25,10,.45); z-index: 90; /* 高於購物模式與慶祝畫面 */
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.center { align-items: center; padding: 24px; }
+.modal-sheet {
+  background: #fff; width: 100%; max-width: 560px;
+  border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+  animation: slideUp .22s ease;
+}
+.modal-overlay.center .modal-sheet { border-radius: 22px; max-width: 400px; }
+@keyframes slideUp { from { transform: translateY(40px); opacity: .5; } to { transform: none; opacity: 1; } }
+.modal-sheet h3 { font-size: 17px; margin-bottom: 14px; text-align: center; }
+.sheet-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 14px 12px; font-size: 16px; border-radius: 12px; text-align: left;
+}
+.sheet-btn:active { background: #FFF3E6; }
+.sheet-btn.danger { color: #E5484D; }
+.sheet-btn.cancel { justify-content: center; color: #9A8A7A; margin-top: 6px; border-top: 1px solid #F5EDE2; border-radius: 0; }
+.modal-sheet input[type=text], .modal-sheet textarea {
+  width: 100%; padding: 12px 14px; border: 2px solid #F0E4D6; border-radius: 12px; outline: none;
+}
+.modal-sheet textarea { min-height: 130px; resize: vertical; }
+.modal-sheet .row-btns { display: flex; gap: 10px; margin-top: 14px; }
+.modal-sheet .row-btns .big-btn { margin-top: 0; flex: 1; }
+.modal-hint { font-size: 13px; color: #9A8A7A; margin: 8px 2px; line-height: 1.6; }
+
+/* ── 設定 ── */
+.setting-group { background: #fff; border-radius: 16px; padding: 6px 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.05); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 0; gap: 10px; }
+.setting-row + .setting-row { border-top: 1px solid #F5EDE2; }
+.setting-row .label { font-size: 16px; font-weight: 600; }
+.segmented { display: flex; background: #F5EDE2; border-radius: 12px; padding: 3px; }
+.segmented button { padding: 7px 12px; border-radius: 10px; font-size: 14px; color: #8A7563; }
+.segmented button.active { background: #fff; color: #FF8A3D; font-weight: 700; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.toggle { width: 52px; height: 32px; border-radius: 16px; background: #E8DCCC; position: relative; transition: background .18s; flex: none; }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px;
+  border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .18s;
+}
+.toggle.on { background: #4CAF50; }
+.toggle.on::after { left: 23px; }
+
+/* ── 小孩購物模式 ── */
+#shopping {
+  position: fixed; inset: 0; z-index: 50; background: #FFF8EF;
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+}
+.khead {
+  position: sticky; top: 0; z-index: 5;
+  background: #FF8A3D; color: #fff;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 14px;
+  border-radius: 0 0 24px 24px;
+}
+.khead-top { display: flex; align-items: center; gap: 10px; }
+.klock-btn {
+  width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.22);
+  font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none;
+}
+.ktitle { flex: 1; font-size: 17px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kcount { font-size: 17px; font-weight: 800; background: rgba(255,255,255,.22); border-radius: 12px; padding: 6px 12px; flex: none; }
+.ktrack { position: relative; height: 34px; margin-top: 12px; }
+.ktrack .rail {
+  position: absolute; left: 4px; right: 4px; top: 50%; height: 8px; transform: translateY(-50%);
+  background: rgba(255,255,255,.35); border-radius: 4px;
+}
+.ktrack .fill {
+  position: absolute; left: 4px; top: 50%; height: 8px; transform: translateY(-50%);
+  background: #fff; border-radius: 4px; transition: width .4s ease;
+}
+.ktrack .kcart {
+  position: absolute; top: 50%; transform: translate(-50%, -58%); font-size: 26px;
+  transition: left .4s ease; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2));
+}
+.ktrack .kflag { position: absolute; right: -2px; top: 50%; transform: translateY(-58%); font-size: 20px; }
+
+.kgrid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  padding: 14px 14px calc(24px + env(safe-area-inset-bottom));
+}
+.kcard {
+  background: #fff; border-radius: 18px; padding: 8px 6px 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  position: relative; border: 3px solid transparent;
+  transition: transform .12s ease;
+}
+.kcard:active { transform: scale(.94); }
+.kcard .kimg {
+  width: 100%; aspect-ratio: 1; border-radius: 13px; background: #FFF6EC;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.kcard .kimg img { width: 100%; height: 100%; object-fit: cover; }
+.kcard .kimg .emoji { font-size: 52px; }
+.kcard .kname { font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; }
+.kcard .kname-en { font-size: 11px; color: #9A8A7A; line-height: 1.1; text-align: center; }
+.kcard .kqty {
+  position: absolute; top: 2px; left: 2px; z-index: 2;
+  background: #FF8A3D; color: #fff; font-size: 13px; font-weight: 800;
+  border-radius: 10px; padding: 3px 8px; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.kcard.checked { border-color: #4CAF50; }
+.kcard.checked .kimg img, .kcard.checked .kimg .emoji { opacity: .4; }
+.kcard.checked .kname { color: #B8A898; }
+.kcard .kcheck {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -80%) scale(0);
+  font-size: 44px; z-index: 2; pointer-events: none;
+}
+.kcard.checked .kcheck { animation: pop .35s ease forwards; }
+@keyframes pop {
+  0% { transform: translate(-50%, -80%) scale(0); }
+  60% { transform: translate(-50%, -80%) scale(1.25); }
+  100% { transform: translate(-50%, -80%) scale(1); }
+}
+
+/* 完成慶祝 */
+.celebrate {
+  position: fixed; inset: 0; z-index: 70; background: rgba(255,248,239,.96);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; text-align: center; padding: 24px; overflow: hidden;
+}
+.celebrate .big-emoji { font-size: 88px; animation: bounceIn .6s ease; }
+.celebrate h2 { font-size: 30px; color: #FF8A3D; }
+.celebrate p { font-size: 17px; color: #8A7563; }
+.celebrate .big-btn { max-width: 260px; }
+@keyframes bounceIn {
+  0% { transform: scale(0); } 60% { transform: scale(1.2); } 100% { transform: scale(1); }
+}
+.confetti {
+  position: absolute; top: -20px; width: 12px; height: 12px; border-radius: 3px;
+  animation: fall linear forwards;
+}
+@keyframes fall {
+  to { transform: translateY(110vh) rotate(720deg); }
+}
+
+/* 家長鎖 */
+.lock-q { font-size: 26px; font-weight: 800; text-align: center; margin: 10px 0 18px; }
+.lock-choices { display: flex; gap: 10px; }
+.lock-choices button {
+  flex: 1; padding: 16px 0; font-size: 22px; font-weight: 800;
+  background: #FFF3E6; border-radius: 14px; color: #3A2E26;
+}
+.lock-choices button:active { background: #FFE2C4; }
+.lock-sub { text-align: center; font-size: 13px; color: #9A8A7A; margin-top: 12px; }
+.shake { animation: shake .35s; }
+@keyframes shake {
+  0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); }
+}
