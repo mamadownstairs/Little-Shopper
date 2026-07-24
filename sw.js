@@ -1,7 +1,8 @@
 // Service Worker：快取全部資源，超市裡沒收訊也能用
 importScripts('js/catalog.js', 'js/images.js');
 
-const CACHE = 'kid-shopper-v1';
+// 每次部署有實質內容變更時要遞增這個版號，瀏覽器才會抓新版檔案
+const CACHE = 'kid-shopper-v2';
 const CORE = [
   './',
   'index.html',

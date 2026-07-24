@@ -141,13 +141,14 @@ const App = {
     this.render();
   },
 
-  render() {
+  render(keepScroll) {
+    const y = window.scrollY;
     this.renderTabbar();
     ['lists', 'go', 'settings'].forEach(t => $('#view-' + t).classList.toggle('hidden', this.tab !== t));
     if (this.tab === 'lists') this.openListId ? this.renderDetail() : this.renderLists();
     if (this.tab === 'go') this.renderGo();
     if (this.tab === 'settings') this.renderSettings();
-    window.scrollTo(0, 0);
+    window.scrollTo(0, keepScroll ? y : 0);
   },
 
   // ── 清單總覽 ──
@@ -238,7 +239,7 @@ const App = {
 
   toggleSelectItem(itemId) {
     if (this.selected.has(itemId)) this.selected.delete(itemId); else this.selected.add(itemId);
-    this.render();
+    this.render(true);
   },
 
   bulkDelete() {
@@ -368,12 +369,11 @@ const App = {
   },
 
   addCustom() {
+    // 使用者明確點了「新增自訂」，代表不要套用圖庫比對結果，就照打的名稱新增
     const name = this.query.trim();
     if (!name) return;
     const list = Store.getList(this.openListId);
-    const matched = matchCatalog(name);
-    if (matched) this._addItem(list, { catId: matched.id, zh: matched.zh, en: matched.en, cat: matched.cat, emoji: matched.emoji }, 1);
-    else this._addItem(list, { zh: name, en: name, cat: 'other', emoji: '🛍️' }, 1);
+    this._addItem(list, { zh: name, en: name, cat: 'other', emoji: '🛍️' }, 1);
     Store.save();
     this.query = '';
     this.render();
@@ -386,7 +386,7 @@ const App = {
     item.qty += d;
     if (item.qty <= 0) list.items = list.items.filter(i => i.id !== itemId);
     Store.save();
-    this.render();
+    this.render(true);
   },
 
   itemMenu(itemId) {
@@ -562,13 +562,10 @@ const App = {
   },
 };
 
-// 品名比對內建圖庫（匯入與自訂新增共用）
+// 品名比對內建圖庫（僅供文字匯入用）：只接受完全相符，避免像「Nuts」被誤配對成「Peanuts」
 function matchCatalog(name) {
   const q = name.toLowerCase();
-  return CATALOG.find(c => c.zh === name || c.en.toLowerCase() === q)
-    || CATALOG.find(c => q.includes(c.zh.toLowerCase()) || c.zh.toLowerCase().includes(q))
-    || CATALOG.find(c => c.en.toLowerCase().includes(q))
-    || null;
+  return CATALOG.find(c => c.zh === name || c.en.toLowerCase() === q) || null;
 }
 
 // 點擊其他地方時收起搜尋建議
